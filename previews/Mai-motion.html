@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦麦 Mai · 动作预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:#234035;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{width:min(790px,94vw);margin:5vh auto}header,footer,nav,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{font-weight:500;font-size:21px;margin:0}em{font:italic 54px Georgia;margin-right:18px}small{letter-spacing:2px;color:#74654f}section{border-radius:24px;background:#ebe6dc;margin:24px 0 18px;display:grid;place-items:center;height:clamp(300px,47vh,460px);position:relative;overflow:hidden;touch-action:none}section.dark{background:#242f39;color:#f6eedc}#pet{width:192px;height:208px;background:url(../pets/mai/spritesheet.webp) 0 0/1536px 2288px no-repeat;transform:scale(var(--scale,1))}#status{position:absolute;bottom:18px;left:24px;font-size:14px}button{font:inherit;border:1px solid #c1c4b7;border-radius:24px;background:transparent;padding:9px 16px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#224c41;color:white;border-color:#224c41}nav{justify-content:center}footer{margin-top:24px;border-top:1px solid #cecbbd;padding:18px 0;font-size:14px;color:#625d51}label{display:flex;gap:6px;align-items:center}select{font:inherit;background:#f9f7f2;color:inherit;padding:5px;border:1px solid #c5c4b9;border-radius:6px}p{line-height:1.7}button:hover{border-color:#254237} @media(max-width:600px){button{padding:8px 12px}main{margin:20px auto}em{font-size:42px}}
+</style>
+<main><header><h1><em>Mai</em>麦麦的动作预览</h1><small>CODEX　/　V2</small></header>
+<section><div id="pet" role="img" aria-label="麦麦"></div><span id="status"></span></section>
+<nav aria-label="切换动作"></nav>
+<footer><span>选「追视」后，在画面里移动鼠标或手指。</span><div class="controls"><label>尺寸<select id="size"><option value=".5">96 × 104</option><option selected value="1">192 × 208</option></select></label><button id="theme">深色背景</button><button id="pause">暂停</button></div></footer></main>
+<script>
+const $=s=>document.querySelector(s),stage=$('section'),pet=$('#pet'),note=$('#status'),names=['待机','向右跑','向左跑','招手','跳跃','沮丧','等你回应','踩奶','检查','追视'],times=[[280,110,110,140,140,320],[120,120,120,120,120,120,120,220],[120,120,120,120,120,120,120,220],[140,140,140,280],[140,140,140,140,280],[140,140,140,140,140,140,140,240],[150,150,150,150,150,260],[120,120,120,120,120,220],[150,150,150,150,150,280]]
+let state=0,frame=0,timer,paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+function draw(r,c){pet.style.backgroundPosition=(-192*c)+'px '+(-208*r)+'px'}
+function tick(){clearTimeout(timer);if(state===9){draw(0,6);return}draw(state,frame);if(!paused)timer=setTimeout(()=>{frame=(frame+1)%times[state].length;tick()},times[state][frame])}
+function choose(i){state=i;frame=0;note.textContent=names[i];Array.from($('nav').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k));tick()}
+names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>choose(i);$('nav').append(b)})
+function rest(){if(state===9&&!paused){draw(0,6);note.textContent='追视 · 正前方'}}
+stage.onpointerleave=rest;stage.onpointermove=stage.onpointerdown=e=>{if(state!==9||paused)return;let b=stage.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;if(Math.hypot(x,y)<17)return rest();let n=(Math.round(Math.atan2(x,-y)*8/Math.PI)+16)%16;draw(9+Math.floor(n/8),n%8);note.textContent='追视 · '+n*22.5+'°'}
+$('#size').onchange=e=>pet.style.setProperty('--scale',e.target.value)
+$('#theme').onclick=e=>e.target.textContent=stage.classList.toggle('dark')?'浅色背景':'深色背景'
+$('#pause').onclick=()=>{paused=!paused;$('#pause').textContent=paused?'播放':'暂停';if(paused)clearTimeout(timer);else{tick();rest()}}
+$('#pause').textContent=paused?'播放':'暂停';choose(0)
+</script></html>
